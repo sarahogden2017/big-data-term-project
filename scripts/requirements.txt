@@ -1,1 +1,0 @@
-# The current scrapers use only Python's standard library.
