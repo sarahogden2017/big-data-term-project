@@ -1,11 +1,11 @@
-# threat-intel-classification-spark
+# Data Science DSC499 Term Project
 
-# Threat Intel MITRE ATT&CK Tactic Classification Project
-Final project for DSC499 Big Data course. A project that incorporates collecting 'big' data, developing a data pipeline, and an ML classification model. This is for scraping cyber intel reports and classifying them to MITRE ATT&amp;CK Tactics. Demonstrates knowledge of Docker, spark, HDFS, and Python.
+# Weather Classification and Prediction Project
+Final project for DSC499 Big Data course. A project that incorporates collecting 'big' data, developing a data pipeline, and an ML classification model.
 
-## Setup
+## Usage
 ### Docker
-Start the Hadoop and Spark docker containers.  
+Start docker containers.  
 ```
 docker compose up -d --scale datanode=4
 ```
