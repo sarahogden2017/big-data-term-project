@@ -93,7 +93,9 @@ services:
       spark://spark:7077
 
   nifi:
-    image: apache/nifi:latest
+    image: big-data-term-project/nifi:2.13.0
+    build:
+      context: ./nifi
     container_name: nifi
     restart: always
     depends_on:
@@ -109,6 +111,7 @@ services:
       - nifi_flowfile:/opt/nifi/nifi-current/flowfile_repository
       - nifi_content:/opt/nifi/nifi-current/content_repository
       - nifi_provenance:/opt/nifi/nifi-current/provenance_repository
+      - ./hadoop-conf:/opt/nifi/hadoop-conf:ro
 
 volumes:
   hadoop_namenode:
