@@ -1,0 +1,5 @@
+v1
+{"path":"hdfs://namenode:9000/user/spark/openmeteo_stream_filetime/part-00000-33eb36a5-7da3-41ea-b389-88ed6ed1f913-c000.snappy.parquet","size":9107,"isDir":false,"modificationTime":1796694997897,"blockReplication":3,"blockSize":134217728,"action":"add"}
+{"path":"hdfs://namenode:9000/user/spark/openmeteo_stream_filetime/part-00001-e4c9def5-c339-47b2-b808-80e597721740-c000.snappy.parquet","size":9103,"isDir":false,"modificationTime":1796694997886,"blockReplication":3,"blockSize":134217728,"action":"add"}
+{"path":"hdfs://namenode:9000/user/spark/openmeteo_stream_filetime/part-00002-2916c46c-54a7-424f-acbb-80217f85e3ad-c000.snappy.parquet","size":9078,"isDir":false,"modificationTime":1796694998153,"blockReplication":3,"blockSize":134217728,"action":"add"}
+{"path":"hdfs://namenode:9000/user/spark/openmeteo_stream_filetime/part-00003-871e790e-e5ef-409a-9b17-ba8934e8278b-c000.snappy.parquet","size":7255,"isDir":false,"modificationTime":1796694998007,"blockReplication":3,"blockSize":134217728,"action":"add"}

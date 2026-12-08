@@ -17,7 +17,7 @@ services:
     image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
     restart: always
     volumes:
-      - hadoop_datanode:/hadoop/dfs/data
+      - /hadoop/dfs/data
     environment:
       SERVICE_PRECONDITION: "namenode:9870"
     env_file:
@@ -53,7 +53,10 @@ services:
       - ./hadoop.env
 
   spark:
-    image: apache/spark:3.5.1
+    image: big-data-term-project/spark:3.5.1
+    build:
+      context: ./spark
+      dockerfile: Dockerfile
     container_name: spark
     hostname: spark
     restart: always
@@ -115,7 +118,6 @@ services:
 
 volumes:
   hadoop_namenode:
-  hadoop_datanode:
   hadoop_historyserver:
   nifi_conf:
   nifi_database:

@@ -1,0 +1,2 @@
+v1
+{"path":"hdfs://namenode:9000/user/spark/weathergov_stream/part-00000-47f77b73-4c16-4d82-84f7-80d6a9ca38e2-c000.snappy.parquet","size":5437,"isDir":false,"modificationTime":1796693668175,"blockReplication":3,"blockSize":134217728,"action":"add"}

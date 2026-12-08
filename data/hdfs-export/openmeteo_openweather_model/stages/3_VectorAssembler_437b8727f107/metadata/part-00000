@@ -1,0 +1,1 @@
+{"class":"org.apache.spark.ml.feature.VectorAssembler","timestamp":1796700754225,"sparkVersion":"3.5.1","uid":"VectorAssembler_437b8727f107","paramMap":{"outputCol":"features","inputCols":["temperature_c","wind_speed_mps","humidity_filled","source_vector"]},"defaultParamMap":{"outputCol":"VectorAssembler_437b8727f107__output","handleInvalid":"error"}}

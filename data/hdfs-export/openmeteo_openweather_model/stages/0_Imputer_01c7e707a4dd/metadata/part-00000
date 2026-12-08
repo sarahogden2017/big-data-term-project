@@ -1,0 +1,1 @@
+{"class":"org.apache.spark.ml.feature.ImputerModel","timestamp":1796700745367,"sparkVersion":"3.5.1","uid":"Imputer_01c7e707a4dd","paramMap":{"inputCols":["humidity_pct"],"outputCols":["humidity_filled"],"strategy":"mean"},"defaultParamMap":{"outputCol":"Imputer_01c7e707a4dd__output","relativeError":0.001,"missingValue":"NaN","strategy":"mean"}}

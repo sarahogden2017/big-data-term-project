@@ -1,0 +1,3 @@
+v1
+{"path":"hdfs://namenode:9000/user/spark/openweather_stream_filetime/part-00000-0c90491f-6573-4df9-8a89-7f24143c2cb0-c000.snappy.parquet","size":12799,"isDir":false,"modificationTime":1796696977187,"blockReplication":3,"blockSize":134217728,"action":"add"}
+{"path":"hdfs://namenode:9000/user/spark/openweather_stream_filetime/part-00001-0a568056-decf-4664-8adf-17feeb617937-c000.snappy.parquet","size":12476,"isDir":false,"modificationTime":1796696977189,"blockReplication":3,"blockSize":134217728,"action":"add"}

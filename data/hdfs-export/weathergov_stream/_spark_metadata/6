@@ -1,0 +1,3 @@
+v1
+{"path":"hdfs://namenode:9000/user/spark/weathergov_stream/part-00000-79a6f43a-9bfd-4ccf-9516-10aa31edd8fc-c000.snappy.parquet","size":5437,"isDir":false,"modificationTime":1796696974872,"blockReplication":3,"blockSize":134217728,"action":"add"}
+{"path":"hdfs://namenode:9000/user/spark/weathergov_stream/part-00001-8ab11739-020d-4bbd-9b8e-ed16665b4d36-c000.snappy.parquet","size":5437,"isDir":false,"modificationTime":1796696974872,"blockReplication":3,"blockSize":134217728,"action":"add"}

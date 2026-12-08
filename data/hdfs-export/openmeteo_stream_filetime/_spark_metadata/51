@@ -1,0 +1,3 @@
+v1
+{"path":"hdfs://namenode:9000/user/spark/openmeteo_stream_filetime/part-00000-bcde36fc-e0ce-46cf-9737-80d1278167e1-c000.snappy.parquet","size":8816,"isDir":false,"modificationTime":1796695403144,"blockReplication":3,"blockSize":134217728,"action":"add"}
+{"path":"hdfs://namenode:9000/user/spark/openmeteo_stream_filetime/part-00001-9cf75e3c-1841-4214-80d4-9dbece421b6c-c000.snappy.parquet","size":8757,"isDir":false,"modificationTime":1796695403153,"blockReplication":3,"blockSize":134217728,"action":"add"}
