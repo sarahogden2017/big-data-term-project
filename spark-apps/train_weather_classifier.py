@@ -4,6 +4,7 @@ import os
 import time
 
 from pyspark.ml import Pipeline
+from pyspark.ml import PipelineModel
 from pyspark.ml.classification import LogisticRegression
 from pyspark.ml.evaluation import MulticlassClassificationEvaluator
 from pyspark.ml.feature import Imputer, OneHotEncoder, StringIndexer, VectorAssembler
@@ -195,8 +196,12 @@ def _test_metrics(predictions):
         lambda vector: float(vector[1]),
         DoubleType(),
     )
-    probability = positive_probability(col("probability"))
-    summary = predictions.agg(
+    scored_predictions = predictions.withColumn(
+        "positive_probability",
+        positive_probability(col("probability")),
+    ).cache()
+    probability = col("positive_probability")
+    summary = scored_predictions.agg(
         spark_sum(
             when((label == 1.0) & (prediction == 1.0), 1).otherwise(0)
         ).alias("tp"),
@@ -250,7 +255,7 @@ def _test_metrics(predictions):
                 ).alias("fp_{}".format(index)),
             ]
         )
-    roc_counts = predictions.agg(*roc_expressions).first()
+    roc_counts = scored_predictions.agg(*roc_expressions).first()
     positive_count = tp + fn
     negative_count = tn + fp
     if not positive_count or not negative_count:
@@ -275,6 +280,7 @@ def _test_metrics(predictions):
         for left, right in zip(roc_points, roc_points[1:])
     )
     metrics["roc_auc"] = auc
+    scored_predictions.unpersist()
     return metrics, confusion, roc_points
 
 
@@ -457,10 +463,16 @@ def _cross_validate(train):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--sample-only",
         action="store_true",
         help="print a sample of cleaned data without training the model",
+    )
+    mode.add_argument(
+        "--evaluate-saved-model",
+        action="store_true",
+        help="evaluate the saved model and write reports without retraining",
     )
     args = parser.parse_args()
 
@@ -547,10 +559,26 @@ def main():
                 "Training data must include both precipitation classes"
             )
 
-        cv_accuracy, cv_weighted_f1 = _cross_validate(train)
-        fit_start = time.perf_counter()
-        model = _build_pipeline().fit(train)
-        training_seconds = time.perf_counter() - fit_start
+        if args.evaluate_saved_model:
+            saved_row = spark.read.json(RESULTS_PATH).first()
+            saved_metrics = saved_row.asDict() if saved_row else {}
+            if (
+                saved_metrics.get("cv_accuracy") is None
+                or saved_metrics.get("cv_weighted_f1") is None
+            ):
+                raise ValueError(
+                    "Saved cross-validation metrics are required to evaluate "
+                    "the saved model"
+                )
+            cv_accuracy = float(saved_metrics["cv_accuracy"])
+            cv_weighted_f1 = float(saved_metrics["cv_weighted_f1"])
+            training_seconds = saved_metrics.get("training_seconds")
+            model = PipelineModel.load(MODEL_PATH)
+        else:
+            cv_accuracy, cv_weighted_f1 = _cross_validate(train)
+            fit_start = time.perf_counter()
+            model = _build_pipeline().fit(train)
+            training_seconds = time.perf_counter() - fit_start
         predictions = model.transform(test).cache()
         metrics, confusion, roc_points = _test_metrics(predictions)
         weighted_f1 = MulticlassClassificationEvaluator(
@@ -559,42 +587,19 @@ def main():
             metricName="f1",
         ).evaluate(predictions)
         metrics["weighted_f1"] = float(weighted_f1)
-        metrics["training_seconds"] = float(training_seconds)
+        if training_seconds is not None:
+            metrics["training_seconds"] = float(training_seconds)
+        metrics["cv_accuracy"] = float(cv_accuracy)
+        metrics["cv_weighted_f1"] = float(cv_weighted_f1)
+        metrics["training_records"] = train_count
+        metrics["test_records"] = test_count
         _write_evaluation_outputs(metrics, confusion, roc_points)
 
-        model.write().overwrite().save(MODEL_PATH)
-        spark.createDataFrame(
-            [
-                (
-                    train_count,
-                    test_count,
-                    float(metrics["accuracy"]),
-                    float(weighted_f1),
-                    float(cv_accuracy),
-                    float(cv_weighted_f1),
-                    float(metrics["precision"]),
-                    float(metrics["recall"]),
-                    float(metrics["f1"]),
-                    float(metrics["probability_rmse"]),
-                    float(metrics["roc_auc"]),
-                    float(training_seconds),
-                )
-            ],
-            [
-                "training_records",
-                "test_records",
-                "accuracy",
-                "weighted_f1",
-                "cv_accuracy",
-                "cv_weighted_f1",
-                "precision",
-                "recall",
-                "f1",
-                "probability_rmse",
-                "roc_auc",
-                "training_seconds",
-            ],
-        ).coalesce(1).write.mode("overwrite").json(RESULTS_PATH)
+        if not args.evaluate_saved_model:
+            model.write().overwrite().save(MODEL_PATH)
+        spark.createDataFrame([metrics]).coalesce(1).write.mode(
+            "overwrite"
+        ).json(RESULTS_PATH)
 
         print("Records by source and split:")
         for source in SOURCES:
@@ -614,7 +619,14 @@ def main():
         print("Test weighted F1: {:.3f}".format(weighted_f1))
         print("Test probability RMSE: {:.3f}".format(metrics["probability_rmse"]))
         print("Test ROC AUC: {:.3f}".format(metrics["roc_auc"]))
-        print("Final Spark model fit time: {:.2f} seconds".format(training_seconds))
+        if training_seconds is not None:
+            print(
+                "Final Spark model fit time: {:.2f} seconds".format(
+                    training_seconds
+                )
+            )
+        elif args.evaluate_saved_model:
+            print("Final Spark model fit time: not recorded in saved metrics")
         print("Mean temporal CV accuracy: {:.3f}".format(cv_accuracy))
         print("Mean temporal CV weighted F1: {:.3f}".format(cv_weighted_f1))
         print("Test confusion counts by source (actual, predicted):")
@@ -622,7 +634,8 @@ def main():
             "source", "label", "prediction"
         ).show(100, False)
         print("Evaluation CSV and SVG graphs saved to {}".format(EVALUATION_OUTPUT_DIR))
-        print("Saved model to {}".format(MODEL_PATH))
+        if not args.evaluate_saved_model:
+            print("Saved model to {}".format(MODEL_PATH))
         print("Saved metrics to {}".format(RESULTS_PATH))
         predictions.unpersist()
         split_data.unpersist()

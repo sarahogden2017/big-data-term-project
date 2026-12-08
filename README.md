@@ -79,6 +79,13 @@ Run it from the existing Spark container:
 docker compose exec spark /opt/spark/bin/spark-submit --master "local[2]" --driver-memory 512m /opt/spark-apps/train_weather_classifier.py
 ```
 
+To regenerate the test metrics and graphs from the saved model without
+retraining:
+
+```
+docker compose exec spark /opt/spark/bin/spark-submit --master "local[2]" --driver-memory 512m /opt/spark-apps/train_weather_classifier.py --evaluate-saved-model
+```
+
 Metrics are saved as JSON at
 `/user/spark/weather_classifier_results`. View them with:
 
